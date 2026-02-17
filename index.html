@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Shelf Quality Checker</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Avenir Next', 'Avenir', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.checker-wrap {
+  width: 100%;
+  max-width: 580px;
+  padding: 16px;
+}
+
+.checker {
+  background: #ffffff;
+  border: 2px solid #1B3A2F;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(27, 58, 47, 0.08);
+}
+
+/* Header */
+.checker-header {
+  background: #1B3A2F;
+  padding: 24px 28px 20px;
+  text-align: center;
+}
+
+.checker-header h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.checker-header p {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  font-weight: 400;
+}
+
+/* Progress bar */
+.progress-track {
+  height: 4px;
+  background: rgba(27, 58, 47, 0.1);
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #1B3A2F;
+  border-radius: 0 2px 2px 0;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+}
+
+/* Question area */
+.question-area {
+  padding: 28px 28px 24px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+
+.step-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1B3A2F;
+  opacity: 0.5;
+  margin: 0 0 8px;
+}
+
+.question-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1B3A2F;
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+
+.question-hint {
+  font-size: 13px;
+  color: #5a7a6a;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+/* Option buttons */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid rgba(27, 58, 47, 0.15);
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1B3A2F;
+  line-height: 1.3;
+}
+
+.opt-btn:hover {
+  border-color: #1B3A2F;
+  background: rgba(27, 58, 47, 0.03);
+}
+
+.opt-btn:active {
+  transform: scale(0.98);
+}
+
+.opt-btn .icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  width: 28px;
+  text-align: center;
+}
+
+.opt-btn.selected-pass {
+  border-color: #1B3A2F;
+  background: rgba(27, 58, 47, 0.06);
+}
+
+.opt-btn.selected-fail {
+  border-color: #c0816a;
+  background: rgba(192, 129, 106, 0.06);
+}
+
+/* Results */
+.results {
+  text-align: center;
+  animation: fadeUp 0.4s ease;
+}
+
+.result-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+
+.result-score.score-great {
+  background: rgba(27, 58, 47, 0.1);
+  color: #1B3A2F;
+}
+
+.result-score.score-mid {
+  background: rgba(180, 166, 134, 0.2);
+  color: #7a6f50;
+}
+
+.result-score.score-low {
+  background: rgba(192, 129, 106, 0.15);
+  color: #96604a;
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin: 0 0 8px;
+}
+
+.result-desc {
+  font-size: 14px;
+  color: #5a7a6a;
+  margin: 0 0 24px;
+  line-height: 1.6;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reset-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 2px solid #1B3A2F;
+  border-radius: 12px;
+  background: #1B3A2F;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reset-btn:hover {
+  background: #143025;
+}
+
+.reset-btn:active {
+  transform: scale(0.97);
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.question-area.animate-in {
+  animation: fadeUp 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .checker-wrap { padding: 12px; }
+  .checker-header { padding: 20px 20px 16px; }
+  .checker-header h2 { font-size: 18px; }
+  .question-area { padding: 22px 20px 20px; min-height: 260px; }
+  .question-text { font-size: 16px; }
+  .opt-btn { padding: 12px 14px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="checker-wrap">
+  <div class="checker">
+    <div class="checker-header">
+      <h2>Is Your Flower Top Shelf?</h2>
+      <p>5 quick checks. Tap what matches.</p>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="question-area" id="questionArea"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var questions = [
+    {
+      step: "Check 1 of 5",
+      q: "Give it a smell. What do you notice?",
+      hint: "Aroma is the first and most reliable quality indicator. Complex, distinct scents signal proper curing and terpene preservation.",
+      pass: { icon: "\uD83C\uDF3F", text: "Complex, layered scent I can identify" },
+      fail: { icon: "\uD83D\uDCA8", text: "Flat, grassy, or smells like hay" }
+    },
+    {
+      step: "Check 2 of 5",
+      q: "Look at the color. What do you see?",
+      hint: "Healthy cannabis shows vibrant hues from good genetics and proper handling after harvest.",
+      pass: { icon: "\uD83D\uDC9A", text: "Deep greens with purple, blue, or orange" },
+      fail: { icon: "\uD83D\uDFE4", text: "Brown, yellow, or dull and washed out" }
+    },
+    {
+      step: "Check 3 of 5",
+      q: "Check for trichomes. See a frosty coating?",
+      hint: "Trichomes are the crystalline glands where cannabinoids and terpenes are produced. Density matters.",
+      pass: { icon: "\u2744\uFE0F", text: "Visibly frosty with intact crystal heads" },
+      fail: { icon: "\uD83D\uDCA7", text: "Smooth, stripped, or barely visible" }
+    },
+    {
+      step: "Check 4 of 5",
+      q: "Give it a gentle squeeze. How does it feel?",
+      hint: "Properly cured flower has a specific springy texture. The stem should snap, not bend.",
+      pass: { icon: "\uD83E\uDDAB", text: "Sticky, spongy, springs back when pressed" },
+      fail: { icon: "\uD83C\uDF2B\uFE0F", text: "Crumbles to dust or feels damp" }
+    },
+    {
+      step: "Check 5 of 5",
+      q: "Examine the bud structure. Dense or rock-hard?",
+      hint: "Well-grown flower is dense but yields slightly. Rock-hard buds can indicate plant growth regulators.",
+      pass: { icon: "\u2705", text: "Dense but slightly yielding, natural shape" },
+      fail: { icon: "\u26A0\uFE0F", text: "Unnaturally hard, or very loose and airy" }
+    }
+  ];
+
+  var current = 0;
+  var score = 0;
+  var area = document.getElementById("questionArea");
+  var bar = document.getElementById("progressFill");
+
+  function render() {
+    if (current >= questions.length) {
+      showResults();
+      return;
+    }
+    var q = questions[current];
+    bar.style.width = ((current / questions.length) * 100) + "%";
+    area.className = "question-area animate-in";
+    area.innerHTML =
+      '<p class="step-label">' + q.step + '</p>' +
+      '<p class="question-text">' + q.q + '</p>' +
+      '<p class="question-hint">' + q.hint + '</p>' +
+      '<div class="options">' +
+        '<button class="opt-btn" data-val="pass"><span class="icon">' + q.pass.icon + '</span>' + q.pass.text + '</button>' +
+        '<button class="opt-btn" data-val="fail"><span class="icon">' + q.fail.icon + '</span>' + q.fail.text + '</button>' +
+      '</div>';
+
+    var btns = area.querySelectorAll(".opt-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", handleChoice);
+    }
+  }
+
+  function handleChoice(e) {
+    var btn = e.currentTarget;
+    var val = btn.getAttribute("data-val");
+    if (val === "pass") {
+      score++;
+      btn.classList.add("selected-pass");
+    } else {
+      btn.classList.add("selected-fail");
+    }
+
+    var btns = area.querySelectorAll(".opt-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].removeEventListener("click", handleChoice);
+      btns[i].style.pointerEvents = "none";
+    }
+
+    setTimeout(function() {
+      current++;
+      render();
+    }, 400);
+  }
+
+  function showResults() {
+    bar.style.width = "100%";
+    var title, desc, cls;
+    if (score >= 5) {
+      title = "Genuine Top Shelf";
+      desc = "All five quality markers check out. This flower shows the hallmarks of careful cultivation and proper curing. Enjoy it.";
+      cls = "score-great";
+    } else if (score >= 3) {
+      title = "Solid Mid-to-Upper Shelf";
+      desc = "Most markers look good, but a couple fell short. It might still be a worthwhile pick, though probably not worth a top shelf price tag.";
+      cls = "score-mid";
+    } else {
+      title = "Probably Not Top Shelf";
+      desc = "Several quality markers are missing. No matter what the label says, your senses are telling a different story. Consider other options.";
+      cls = "score-low";
+    }
+
+    area.className = "question-area animate-in";
+    area.innerHTML =
+      '<div class="results">' +
+        '<div class="result-score ' + cls + '">' + score + '/5</div>' +
+        '<p class="result-title">' + title + '</p>' +
+        '<p class="result-desc">' + desc + '</p>' +
+        '<button class="reset-btn" id="resetBtn">Try Again</button>' +
+      '</div>';
+
+    document.getElementById("resetBtn").addEventListener("click", function() {
+      current = 0;
+      score = 0;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
